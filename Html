@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML/JavaScript Runner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #4b2e83;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 20px 35px;
+    }
+
+    .top-header {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .site-logo {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background-color: #231342;
+      color: #e0d4fc;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 1.1rem;
+      border: 2px solid #774ec7;
+    }
+
+    .home-container {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 800px;
+      width: 100%;
+      margin: auto 0;
+    }
+
+    .card {
+      background-color: #6741b0;
+      border: 3px solid #231342;
+      border-radius: 12px;
+      padding: 30px 20px;
+      width: 300px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background-color: #774ec7;
+    }
+
+    .card-icon {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.95rem;
+      color: #e0d4fc;
+      line-height: 1.4;
+    }
+
+    .footer-note {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #d8c8fa;
+      line-height: 1.5;
+    }
+
+    #editor-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: #b30000;
+      padding: 20px;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .editor-header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      max-width: 900px;
+      flex: 1;
+      background-color: #8a0000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      padding: 15px;
+      font-family: monospace;
+      font-size: 1rem;
+      resize: none;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: #ffcccc;
+    }
+
+    .btn {
+      background-color: #ffffff;
+      color: #222222;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: #eeeeee;
+    }
+
+    #loading-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .loading-box {
+      background: #ffffff;
+      color: #111111;
+      border: 4px solid #00cc88;
+      border-radius: 12px;
+      padding: 40px 60px;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    #output-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .output-bar {
+      background: #222222;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #000000;
+    }
+
+    .close-btn {
+      background: #ff3b30;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      background: #d62820;
+    }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="site-logo">
+      <span class="logo-badge">&lt;/&gt;</span>
+      <span>HTML/JavaScript Runner</span>
+    </div>
+  </header>
+
+  <div class="home-container">
+    <label class="card" for="file-input">
+      <div class="card-icon">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#231342" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="4" x2="12" y2="18"></line>
+          <polyline points="6 12 12 18 18 12"></polyline>
+        </svg>
+      </div>
+      <div class="card-title" id="upload-label">Upload an HTML or JavaScript file</div>
+      <div class="card-sub">Tap to pick a .html or .js file</div>
+      <input type="file" id="file-input" accept=".html,.htm,.js" style="display: none;">
+    </label>
+
+    <div class="card" onclick="openEditor()">
+      <div class="card-sub" style="margin-bottom: 12px; color: #231342; font-weight: bold;">
+        1. Write HTML/JS<br>
+        2. Click Run<br>
+        3. View output
+      </div>
+      <div class="card-title">Or enter your Code</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    This website only allows JavaScript or HTML.<br>
+    Also you CANNOT make links to websites.
+  </div>
+
+  <div id="editor-screen">
+    <div class="editor-header">
+      <button class="btn" onclick="closeEditor()">Back</button>
+      <span style="font-weight: bold; font-size: 1.2rem;">The Code Page</span>
+      <button class="btn" onclick="runEditorCode()">Run Code</button>
+    </div>
+    <textarea id="code-area" placeholder="Type your HTML or JavaScript here...&#10;&#10;Example:&#10;&lt;h1&gt;Hello World!&lt;/h1&gt;&#10;&lt;p&gt;This is my test code.&lt;/p&gt;"></textarea>
+  </div>
+
+  <div id="loading-modal">
+    <div class="loading-box">Loading...</div>
+  </div>
+
+  <div id="output-modal">
+    <div class="output-bar">
+      <button class="close-btn" onclick="closeOutput()">X</button>
+      <span id="output-title">Code Output</span>
+      <div style="width: 30px;"></div>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('file-input');
+    const uploadLabel = document.getElementById('upload-label');
+    const editorScreen = document.getElementById('editor-screen');
+    const codeArea = document.getElementById('code-area');
+    const loadingModal = document.getElementById('loading-modal');
+    const outputModal = document.getElementById('output-modal');
+    const previewFrame = document.getElementById('preview-frame');
+    const outputTitle = document.getElementById('output-title');
+
+    fileInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      uploadLabel.textContent = "File: " + file.name;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        let content = e.target.result;
+        if (file.name.endsWith('.js')) {
+          content = `<script>${content}<\\/script>`;
+        }
+        triggerLoadingAndRun(content, file.name);
+      };
+      reader.readAsText(file);
+    });
+
+    function openEditor() {
+      editorScreen.style.display = 'flex';
+    }
+
+    function closeEditor() {
+      editorScreen.style.display = 'none';
+    }
+
+    function runEditorCode() {
+      const code = codeArea.value;
+      triggerLoadingAndRun(code, "Custom Code");
+    }
+
+    function triggerLoadingAndRun(htmlContent, title) {
+      loadingModal.style.display = 'flex';
+      outputTitle.textContent = title;
+
+      setTimeout(() => {
+        loadingModal.style.display = 'none';
+        previewFrame.srcdoc = htmlContent;
+        outputModal.style.display = 'flex';
+      }, 600);
+    }
+
+    function closeOutput() {
+      outputModal.style.display = 'none';
+      previewFrame.srcdoc = '';
+      fileInput.value = '';
+      uploadLabel.textContent = "Upload an HTML or JavaScript file";
+    }
+  </script>
+</body>
+</html>
